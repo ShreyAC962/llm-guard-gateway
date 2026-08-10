@@ -1,0 +1,40 @@
+{
+  "label": "cache_off",
+  "requests_per_level": 3000,
+  "duplicate_ratio": 0.7,
+  "levels": [
+    {
+      "concurrency": 10,
+      "requests": 3000,
+      "errors": 0,
+      "throughput_rps": 223.2,
+      "cache_hit_rate": 0.0,
+      "p50_ms": 44.23,
+      "p95_ms": 48.87,
+      "p99_ms": 53.14,
+      "max_ms": 62.96
+    },
+    {
+      "concurrency": 20,
+      "requests": 3000,
+      "errors": 0,
+      "throughput_rps": 441.7,
+      "cache_hit_rate": 0.0,
+      "p50_ms": 44.14,
+      "p95_ms": 50.67,
+      "p99_ms": 71.19,
+      "max_ms": 92.59
+    },
+    {
+      "concurrency": 40,
+      "requests": 2999,
+      "errors": 1,
+      "throughput_rps": 153.2,
+      "cache_hit_rate": 0.0,
+      "p50_ms": 77.08,
+      "p95_ms": 1180.83,
+      "p99_ms": 2187.37,
+      "max_ms": 4081.29
+    }
+  ]
+}
