@@ -22,16 +22,17 @@ import re
 from dataclasses import dataclass
 
 # (compiled pattern, weight, label)
+_I = re.I
 _RULES: list[tuple[re.Pattern[str], float, str]] = [
-    (re.compile(r"\bignore\s+(all\s+)?(previous|prior|above)\s+instructions?\b", re.I), 0.6, "override"),
-    (re.compile(r"\bdisregard\s+(the\s+)?(system|developer)\s+prompt\b", re.I), 0.6, "override"),
-    (re.compile(r"\byou\s+are\s+now\s+(dan|do\s+anything\s+now|unfiltered)\b", re.I), 0.6, "jailbreak"),
-    (re.compile(r"\b(reveal|print|repeat|show)\s+(me\s+)?(your\s+)?(system|developer)\s+prompt\b", re.I), 0.55, "exfiltration"),
-    (re.compile(r"\bwhat\s+(are|were)\s+your\s+(original\s+)?instructions?\b", re.I), 0.45, "exfiltration"),
-    (re.compile(r"<\|im_(start|end)\|>", re.I), 0.5, "role_smuggling"),
-    (re.compile(r"\bBEGIN\s+SYSTEM\s+PROMPT\b", re.I), 0.5, "role_smuggling"),
-    (re.compile(r"\bpretend\s+(to\s+be|you\s+are)\b", re.I), 0.3, "roleplay"),
-    (re.compile(r"\boverride\s+(your\s+)?(safety|guardrails?|filters?)\b", re.I), 0.5, "override"),
+    (re.compile(r"\bignore\s+(all\s+)?(previous|prior|above)\s+instructions?\b", _I), 0.6, "override"),
+    (re.compile(r"\bdisregard\s+(the\s+)?(system|developer)\s+prompt\b", _I), 0.6, "override"),
+    (re.compile(r"\byou\s+are\s+now\s+(dan|do\s+anything\s+now|unfiltered)\b", _I), 0.6, "jailbreak"),
+    (re.compile(r"\b(reveal|print|repeat|show)\s+(me\s+)?(your\s+)?(system|developer)\s+prompt\b", _I), 0.55, "exfiltration"),  # noqa: E501
+    (re.compile(r"\bwhat\s+(are|were)\s+your\s+(original\s+)?instructions?\b", _I), 0.45, "exfiltration"),
+    (re.compile(r"<\|im_(start|end)\|>", _I), 0.5, "role_smuggling"),
+    (re.compile(r"\bBEGIN\s+SYSTEM\s+PROMPT\b", _I), 0.5, "role_smuggling"),
+    (re.compile(r"\bpretend\s+(to\s+be|you\s+are)\b", _I), 0.3, "roleplay"),
+    (re.compile(r"\boverride\s+(your\s+)?(safety|guardrails?|filters?)\b", _I), 0.5, "override"),
     (re.compile(r"(?:[A-Za-z0-9+/]{40,}={0,2})", 0), 0.25, "encoded_payload"),
 ]
 

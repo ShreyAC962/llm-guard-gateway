@@ -38,7 +38,7 @@ class LocalHashingEmbedding:
         tokens = _TOKEN_RE.findall(text.lower())
         feats: list[str] = list(tokens)
         # word bigrams add a little order sensitivity
-        feats += [f"{a}_{b}" for a, b in zip(tokens, tokens[1:])]
+        feats += [f"{a}_{b}" for a, b in zip(tokens, tokens[1:], strict=False)]
         return feats
 
     def embed(self, text: str) -> np.ndarray:

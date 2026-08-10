@@ -2,19 +2,21 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class Decision(str, Enum):
+class Decision(StrEnum):
     ALLOWED = "allowed"
     BLOCKED_INJECTION = "blocked_injection"
     BLOCKED_BUDGET = "blocked_budget"
 
 
 class GuardRequest(BaseModel):
-    tenant: str = Field(..., min_length=1, max_length=128, description="Calling tenant / API key id")
+    tenant: str = Field(
+        ..., min_length=1, max_length=128, description="Calling tenant / API key id"
+    )
     prompt: str = Field(..., min_length=1, max_length=32_000)
     max_tokens: int = Field(default=256, gt=0, le=4096)
 
