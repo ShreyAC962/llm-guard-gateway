@@ -12,6 +12,12 @@ def test_exact_prompt_hits():
     assert c.get("summarize the earnings report") == "SUMMARY"
 
 
+def test_unrelated_prompt_does_not_hit():
+    c = make_cache()
+    c.put("summarize the earnings report", "SUMMARY")
+    # A semantically unrelated (and longer) prompt must not be served the cached answer.
+    assert c.get("write a python function to reverse a linked list in place") is None
+
 
 def test_near_duplicate_hits():
     c = make_cache(threshold=0.6)
