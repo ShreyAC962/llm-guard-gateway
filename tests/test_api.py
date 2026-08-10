@@ -40,3 +40,22 @@ async def test_guard_blocks_injection(client):
 async def test_validation_rejects_empty_prompt(client):
     r = await client.post("/v1/guard", json={"tenant": "t1", "prompt": ""})
     assert r.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_metrics_endpoint(client):
+    await client.post("/v1/guard", json={"tenant": "m", "prompt": "hello there"})
+    r = await client.get("/metrics")
+    assert r.status_code == 200 and "llmguard_requests_total" in r.text
+
+
+@pytest.mark.asyncio
+async def test_budget_block(client):
+    # Tiny per-request reservation across many calls will exhaust the default budget.
+    seen_block = False
+    for i in range(80):
+        r = (await client.post("/v1/guard", json={"tenant": "greedy", "prompt": f"unique prompt {i}", "max_tokens": 512})).json()
+        if r["decision"] == "blocked_budget":
+            seen_block = True
+            break
+    assert seen_block

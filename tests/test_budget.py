@@ -38,3 +38,12 @@ async def test_tenants_are_isolated():
     lim = TokenBudgetLimiter(tokens_per_minute=60, burst=0, clock=clk)
     assert await lim.try_consume("a", 60) is True
     assert await lim.try_consume("b", 60) is True  # b has its own bucket
+
+
+@pytest.mark.asyncio
+async def test_remaining_reports_capacity():
+    clk = FakeClock()
+    lim = TokenBudgetLimiter(tokens_per_minute=60, burst=40, clock=clk)
+    assert await lim.remaining("new-tenant") == 100.0
+    await lim.try_consume("new-tenant", 100)
+    assert await lim.remaining("new-tenant") == 0.0
