@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from llm_guard_gateway.cache.vector_store import InMemoryVectorStore
 
 

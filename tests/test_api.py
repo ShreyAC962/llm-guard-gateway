@@ -1,6 +1,7 @@
 import httpx
 import pytest
 from asgi_lifespan import LifespanManager
+
 from llm_guard_gateway.config import Settings
 from llm_guard_gateway.main import create_app
 

@@ -1,4 +1,5 @@
 import pytest
+
 from llm_guard_gateway.mcp_server import McpGateway
 
 
