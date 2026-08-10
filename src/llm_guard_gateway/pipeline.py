@@ -31,6 +31,11 @@ from .telemetry import Metrics
 _log = get_logger("pipeline")
 
 
+class UpstreamModelError(Exception):
+    """Raised when the model provider fails after guards passed. The API layer maps
+    this to a 502 so callers can distinguish provider outage from gateway rejection."""
+
+
 class GuardPipeline:
     def __init__(
         self,
@@ -90,7 +95,11 @@ class GuardPipeline:
         # 5. Model call on miss
         llm_called = False
         if completion is None:
-            completion = await self._llm.complete(safe_prompt, req.max_tokens)
+            try:
+                completion = await self._llm.complete(safe_prompt, req.max_tokens)
+            except Exception as exc:
+                _log.error("llm_upstream_failure", tenant=req.tenant, error=str(exc))
+                raise UpstreamModelError(str(exc)) from exc
             llm_called = True
             if self._cache is not None:
                 self._cache.put(safe_prompt, completion)

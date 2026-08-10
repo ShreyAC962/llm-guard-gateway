@@ -21,7 +21,7 @@ from .guards.injection import InjectionDetector
 from .llm.client import DeterministicStubLLM
 from .logging_config import configure_logging, get_logger
 from .models import GuardRequest, GuardResponse
-from .pipeline import GuardPipeline
+from .pipeline import GuardPipeline, UpstreamModelError
 from .telemetry import Metrics
 
 _log = get_logger("app")
@@ -78,6 +78,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
 
     app = FastAPI(title="LLM Guard Gateway", version="0.3.0", lifespan=lifespan)
+
+    @app.exception_handler(UpstreamModelError)
+    async def upstream_error_handler(_, exc: UpstreamModelError) -> Response:
+        return Response(
+            content='{"detail": "model provider unavailable"}',
+            status_code=502,
+            media_type="application/json",
+        )
 
     @app.get("/health")
     async def health() -> dict[str, str]:

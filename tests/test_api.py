@@ -60,3 +60,23 @@ async def test_budget_block(client):
             seen_block = True
             break
     assert seen_block
+
+
+@pytest.mark.asyncio
+async def test_upstream_model_failure_maps_to_502(client):
+    # Replace the model client with one that always fails; guards passed, provider down.
+    class FailingLLM:
+        async def complete(self, prompt, max_tokens):
+            raise RuntimeError("provider timeout")
+
+    from llm_guard_gateway.main import app as _  # noqa: F401
+
+    pipeline = client._transport.app.state.pipeline
+    original = pipeline._llm
+    pipeline._llm = FailingLLM()
+    try:
+        r = await client.post("/v1/guard", json={"tenant": "t-down", "prompt": "a brand new prompt xyz"})
+        assert r.status_code == 502
+        assert r.json()["detail"] == "model provider unavailable"
+    finally:
+        pipeline._llm = original
